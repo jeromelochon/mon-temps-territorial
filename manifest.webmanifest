@@ -1,0 +1,1 @@
+{"name":"Mon Temps Territorial","short_name":"Mon Temps","description":"Suivi annuel personnalisé du temps de travail des agents territoriaux.","start_url":"./","scope":"./","display":"standalone","background_color":"#f3f7f8","theme_color":"#176b80","lang":"fr","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

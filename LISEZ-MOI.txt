@@ -16,3 +16,5 @@ Les données sont enregistrées localement dans le navigateur. Ne pas effacer le
 Prototype à valider avec les règles de la collectivité.
 
 V6 - Ajout des catégories FORM, JM, FRAC et JNT. Ajout des compteurs annuels personnalisables (droits, jours pris et solde) pour CA, RTT, formation, journée du maire, fractionnement et JNT. Les consommations sont calculées à partir des journées codées dans le calendrier.
+
+Version 7 : le choix du type de journée se fait maintenant avec une grille de boutons colorés et cliquables. Les codes JM, FRAC, FORM et JNT sont disponibles.

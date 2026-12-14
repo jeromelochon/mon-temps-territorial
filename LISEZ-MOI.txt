@@ -1,27 +1,16 @@
-MON TEMPS TERRITORIAL — VERSION DE TEST
+MON TEMPS TERRITORIAL — VERSION V4
 
-Contenu :
-- index.html : application
-- style.css : présentation
-- app.js : saisies, calculs et stockage local
-- manifest.webmanifest et sw.js : installation PWA et fonctionnement hors ligne
+Contenu complet du site : index.html, app.js, sw.js, style.css, manifest.webmanifest et icon.svg.
 
-TEST RAPIDE
-1. Décompressez le ZIP.
-2. Déployez le contenu du dossier sur Netlify (glisser-déposer le dossier ou son contenu dans Netlify Drop).
-3. Ouvrez l'adresse HTTPS obtenue dans Chrome sur Android ou Safari sur iPhone.
-4. Sur Android : menu Chrome > Installer l'application / Ajouter à l'écran d'accueil.
-   Sur iPhone : bouton Partager de Safari > Sur l'écran d'accueil.
+INSTALLATION SUR GITHUB PAGES
+1. Décompresser cette archive.
+2. Ouvrir le dossier Mon-Temps-Territorial-V4.
+3. Dans le dépôt GitHub, remplacer les fichiers à la racine par les fichiers de ce dossier (ne pas envoyer le dossier lui-même dans un sous-dossier).
+4. Attendre la publication GitHub Pages.
+5. Recharger le site. Si l'ancienne version reste affichée, fermer l'application installée et ouvrir l'adresse dans Chrome, puis recharger.
 
-Les données sont stockées localement dans le navigateur de l'appareil. Il n'y a pas encore de comptes, synchronisation entre appareils, sauvegarde serveur ou espace administrateur.
+TEST DES HORAIRES CONTINUS
+Pour une journée sans coupure, saisir uniquement Début matin et Fin après-midi (par exemple 06:30 et 15:45), laisser Fin matin et Début après-midi vides, puis vérifier la durée affichée avant d'enregistrer.
 
-FONCTIONS DE CE PROTOTYPE
-- Calendrier annuel coloré et codes modifiables.
-- Saisie quotidienne avec jusqu'à trois plages horaires et pause.
-- Paramètres individuels : quotité, objectif annuel, congés, RTT.
-- Changement de quotité daté, en conservant les saisies antérieures.
-- Horaires habituels par jour de semaine.
-- Bilan mensuel et export CSV ouvrable dans Excel.
-
-IMPORTANT
-Prototype fonctionnel de démonstration, pas un outil de décompte réglementaire certifié. Les règles de calcul, proratisations, cycles, congés, RTT, jours fériés et absences doivent être validés avec la collectivité. L'objectif annuel peut être ajusté manuellement. Les exemples et horaires sont fictifs.
+Les données sont enregistrées localement dans le navigateur. Ne pas effacer les données du site si vous souhaitez les conserver.
+Prototype à valider avec les règles de la collectivité.

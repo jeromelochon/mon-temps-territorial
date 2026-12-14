@@ -5,33 +5,10 @@ let state;try{state={...defaultState(),...JSON.parse(localStorage.getItem(STORE)
 // Ajoute les nouveaux codes standards aux profils déjà enregistrés, sans toucher aux codes personnalisés.
 for(const c of baseCodes){if(!state.codes.some(existing=>existing.code===c.code))state.codes.push(c)}
 let selectedDate='';let deferredInstall=null;
-function save(){localStorage.setItem(STORE,JSON.stringify(state));render()};function pad(n){return String(n).padStart(2,'0')}function iso(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}function fmtHours(min){let h=Math.floor(Math.abs(min)/60),m=Math.abs(min)%60;return `${min<0?'-':''}${h} h ${pad(m)}`}function minutes(t){if(!t)return null;let [h,m]=t.split(':').map(Number);return h*60+m}function dayMinutes(day){
-  const ms=minutes(day.ms),me=minutes(day.me),as=minutes(day.as),ae=minutes(day.ae);
-  let sum=0;
-  // Journée continue : seul le début et la fin sont renseignés.
-  if(ms!==null&&ae!==null&&me===null&&as===null&&ae>=ms) sum=ae-ms;
-  else [[day.ms,day.me],[day.as,day.ae],[day.xs,day.xe]].forEach(([a,b])=>{let x=minutes(a),y=minutes(b);if(x!==null&&y!==null&&y>=x)sum+=y-x});
-  return Math.max(0,sum-(Number(day.br)||0));
-}function dateObj(s){return new Date(s+'T12:00:00')}function yearStart(y){return `${y}-01-01`}function yearEnd(y){return `${y}-12-31`}
+function save(){localStorage.setItem(STORE,JSON.stringify(state));render()};function pad(n){return String(n).padStart(2,'0')}function iso(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}function fmtHours(min){let h=Math.floor(Math.abs(min)/60),m=Math.abs(min)%60;return `${min<0?'-':''}${h} h ${pad(m)}`}function minutes(t){if(!t)return null;let [h,m]=t.split(':').map(Number);return h*60+m}function dayMinutes(day){const ms=minutes(day.ms),me=minutes(day.me),as=minutes(day.as),ae=minutes(day.ae),xs=minutes(day.xs),xe=minutes(day.xe);let sum=0;const hasSplit=(ms!==null&&me!==null)||(as!==null&&ae!==null);if(!hasSplit&&ms!==null&&ae!==null){sum=Math.max(0,ae-ms)}else{[[ms,me],[as,ae],[xs,xe]].forEach(([a,b])=>{if(a!==null&&b!==null&&b>=a)sum+=b-a})}return Math.max(0,sum-(Number(day.br)||0))}function dateObj(s){return new Date(s+'T12:00:00')}function yearStart(y){return `${y}-01-01`}function yearEnd(y){return `${y}-12-31`}
 function codeInfo(code){return state.codes.find(c=>c.code===code)||state.codes[0]}function getSegment(date){let list=[{date:state.quotityStart||yearStart(state.year),q:Number(state.quotity)||100,t:Number(state.target)||1607},...state.changes].filter(x=>x.date<=date).sort((a,b)=>a.date.localeCompare(b.date));return list[list.length-1]||{date:yearStart(state.year),q:Number(state.quotity)||100,t:Number(state.target)||1607}}
-function targetForDate(date){
-  const y=Number(date.slice(0,4));
-  const daysYear=(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/86400000;
-  const seg=getSegment(date);
-  const target=Number.isFinite(Number(seg.t))?Number(seg.t):1607;
-  const q=Number.isFinite(Number(seg.q))?Number(seg.q):100;
-  return target*q/100/daysYear;
-}
-function targetYear(){
-  const y=Number(state.year),days=(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/86400000;
-  let total=0;
-  for(let i=0;i<days;i++){
-    const d=new Date(Date.UTC(y,0,1+i));
-    const date=`${y}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;
-    total+=targetForDate(date);
-  }
-  return total;
-}
+function targetForDate(date){let y=Number(date.slice(0,4)),daysYear=(new Date(y+1,0,1)-new Date(y,0,1))/86400000,seg=getSegment(date);let target=Number(seg.t),q=Number(seg.q);if(!Number.isFinite(target)||target<=0||target>4000)target=1607;if(!Number.isFinite(q)||q<=0||q>100)q=100;return target*q/100/daysYear}
+function targetYear(){let y=state.year,total=0;let start=dateObj(yearStart(y)),end=dateObj(yearEnd(y));for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){let s=iso(y,d.getMonth(),d.getDate());total+=targetForDate(s)}return total}
 function expectedForDate(date){let d=dateObj(date),weekday=(d.getDay()+6)%7,seg=getSegment(date);let template=state.schedule[weekday]||['','','',''];let base=dayMinutes({ms:template[0],me:template[1],as:template[2],ae:template[3]});return base*(Number(seg.q)||100)/(Number(state.quotity)||100)}
 function isWorkCode(code){return !['CA','RTT','JF','REP'].includes(code)}function allStats(){let y=state.year,real=0,expected=0,daysDone=0;Object.entries(state.days).forEach(([date,v])=>{if(date.startsWith(y+'-')){real+=dayMinutes(v);daysDone++}});let today=new Date();let upto=today.getFullYear()===y?iso(y,today.getMonth(),today.getDate()):yearEnd(y);for(let d=new Date(y,0,1);d<=dateObj(upto);d.setDate(d.getDate()+1)){let s=iso(y,d.getMonth(),d.getDate()),v=state.days[s];if(v){if(isWorkCode(v.code))expected+=expectedForDate(s)}else expected+=expectedForDate(s)}let objective=targetYear()*60;let forecast=real;for(let d=dateObj(upto);d<=dateObj(yearEnd(y));d.setDate(d.getDate()+1)){let s=iso(y,d.getMonth(),d.getDate());if(!state.days[s]&&d>dateObj(upto))forecast+=expectedForDate(s)}return {real,expected,objective,forecast,remaining:Math.max(0,objective-real),gap:real-expected,daysDone}}
 function renderStats(){let s=allStats();$('stats').innerHTML=[['Objectif annuel',fmtHours(Math.round(s.objective)),'Objectif proratisé selon les périodes'],['Heures réalisées',fmtHours(s.real),'Saisies dans le calendrier'],['Écart au prévisionnel',(s.gap>=0?'+':'')+fmtHours(s.gap),s.gap>=0?'Au-dessus du prévisionnel':'En dessous du prévisionnel'],['Heures restantes',fmtHours(Math.round(s.remaining)),'Objectif moins réalisé']].map((x,i)=>`<div class="stat"><span>${x[0]}</span><strong>${x[1]}</strong><em>${x[2]}</em></div>`).join('')}

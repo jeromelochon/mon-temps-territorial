@@ -14,3 +14,5 @@ Pour une journée sans coupure, saisir uniquement Début matin et Fin après-mid
 
 Les données sont enregistrées localement dans le navigateur. Ne pas effacer les données du site si vous souhaitez les conserver.
 Prototype à valider avec les règles de la collectivité.
+
+V6 - Ajout des catégories FORM, JM, FRAC et JNT. Ajout des compteurs annuels personnalisables (droits, jours pris et solde) pour CA, RTT, formation, journée du maire, fractionnement et JNT. Les consommations sont calculées à partir des journées codées dans le calendrier.

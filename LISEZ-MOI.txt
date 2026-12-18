@@ -24,3 +24,5 @@ Version 8 (export PDF mensuel) : dans l'onglet Bilan, choisir le mois puis touch
 Ajout de la catégorie ABS « Absence justifiée » (demandée par Jéjé le 18 décembre 2026) : elle apparaît dans le choix du type de journée, la légende, le bilan mensuel par catégorie et l'export PDF.
 
 Version 9 : carte « Écart à l'objectif » (heures réalisées moins objectif annuel), rouge si l'objectif n'est pas atteint, verte s'il est atteint ou dépassé, sans smiley. Bouton « Exporter l'année en PDF » dans le Bilan : bilan annuel détaillé avec totaux par catégorie, récapitulatif par mois, puis détail de chaque mois par catégorie et jour par jour.
+
+Ajout dans le Bilan : tableau « Nombre de jours par catégorie » pour l'année, avec jours et heures de chaque catégorie (y compris ABS Absence justifiée).

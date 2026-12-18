@@ -26,3 +26,7 @@ Ajout de la catégorie ABS « Absence justifiée » (demandée par Jéjé le 18 
 Version 9 : carte « Écart à l'objectif » (heures réalisées moins objectif annuel), rouge si l'objectif n'est pas atteint, verte s'il est atteint ou dépassé, sans smiley. Bouton « Exporter l'année en PDF » dans le Bilan : bilan annuel détaillé avec totaux par catégorie, récapitulatif par mois, puis détail de chaque mois par catégorie et jour par jour.
 
 Ajout dans le Bilan : tableau « Nombre de jours par catégorie » pour l'année, avec jours et heures de chaque catégorie (y compris ABS Absence justifiée).
+
+Version 10 : bulle info au clic sur une date du calendrier annuel (catégorie, horaires, pause, durée, note), avec boutons Modifier et Fermer.
+
+Pied de page : « Application réalisée par Jérôme Lochon » en gras.

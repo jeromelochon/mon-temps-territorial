@@ -18,3 +18,9 @@ Prototype à valider avec les règles de la collectivité.
 V6 - Ajout des catégories FORM, JM, FRAC et JNT. Ajout des compteurs annuels personnalisables (droits, jours pris et solde) pour CA, RTT, formation, journée du maire, fractionnement et JNT. Les consommations sont calculées à partir des journées codées dans le calendrier.
 
 Version 7 : le choix du type de journée se fait maintenant avec une grille de boutons colorés et cliquables. Les codes JM, FRAC, FORM et JNT sont disponibles.
+
+Version 8 (export PDF mensuel) : dans l'onglet Bilan, choisir le mois puis toucher « Exporter le mois en PDF ». Le document généré contient le détail des heures par catégorie (jours et heures pour chaque code, y compris les codes personnalisés) et le détail jour par jour (date, catégorie, horaires, pause, durée, note). Dans la fenêtre d'impression, choisir « Enregistrer au format PDF ».
+
+Ajout de la catégorie ABS « Absence justifiée » (demandée par Jéjé le 18 décembre 2026) : elle apparaît dans le choix du type de journée, la légende, le bilan mensuel par catégorie et l'export PDF.
+
+Version 9 : carte « Écart à l'objectif » (heures réalisées moins objectif annuel), rouge si l'objectif n'est pas atteint, verte s'il est atteint ou dépassé, sans smiley. Bouton « Exporter l'année en PDF » dans le Bilan : bilan annuel détaillé avec totaux par catégorie, récapitulatif par mois, puis détail de chaque mois par catégorie et jour par jour.

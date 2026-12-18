@@ -11,3 +11,5 @@
 .day-code-picker{position:relative}.day-code-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:2px solid var(--selected-code-color,#2785cb);border-radius:11px;background:color-mix(in srgb,var(--selected-code-color,#2785cb) 10%,white);color:var(--ink);font:inherit;font-weight:750;text-align:left;cursor:pointer}.toggle-chevron{font-size:20px;color:var(--selected-code-color,#2785cb)}.day-code-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 10px 24px #18343d20;max-height: min(52vh,440px);overflow-y:auto}.day-code-grid.hidden{display:none}.day-code-button{min-height:54px}
 
 .export-actions{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.export-month{display:grid;gap:6px;font-size:13px;color:#5b737a}.export-month select{padding:10px;border:1px solid #cfe0e4;border-radius:10px;background:#fff}
+
+.stat-neg{background:#fff1f2!important;border:1px solid #fecdd3}.stat-neg strong{color:#dc2626}.stat-pos{background:#ecfdf5!important;border:1px solid #a7f3d0}.stat-pos strong{color:#059669}

@@ -1,12 +1,72 @@
 const $=id=>document.getElementById(id);const STORE='monTempsTerritorial_v1';
 const baseCodes=[{code:'TR',label:'Travail habituel',color:'#2785cb'},{code:'ALSH',label:'ALSH',color:'#269d72'},{code:'CA',label:'Congé annuel',color:'#e4ab32'},{code:'RTT',label:'RTT',color:'#9975c5'},{code:'ENT',label:'Entretien',color:'#d77b42'},{code:'PRE',label:'Prérentrée',color:'#249e9a'},{code:'ETE',label:'Travail été',color:'#237b58'},{code:'MER',label:'Mercredi travaillé',color:'#69a9d7'},{code:'JF',label:'Jour férié',color:'#64748b'},{code:'REP',label:'Repos',color:'#a9b5b9'},{code:'MAL',label:'Maladie',color:'#d96b78'},{code:'ANC',label:"Congé d'ancienneté",color:'#8b9b45'},{code:'GRE',label:'Grève',color:'#596579'},{code:'FORM',label:'Formation',color:'#3976c8'},{code:'JM',label:'Journée du maire',color:'#b06ab8'},{code:'FRAC',label:'Congé de fractionnement',color:'#d18b36'},{code:'JNT',label:'Journée non travaillée',color:'#87939b'},{code:'ABS',label:'Absence justifiée',color:'#7a9e7e'}];
 const defaultState=()=>({year:new Date().getFullYear(),name:'Mon profil',quotity:100,target:1607,quotityStart:`${new Date().getFullYear()}-01-01`,leave:25,rtt:0,counters:{CA:25,RTT:0,FORM:0,JM:0,FRAC:0,JNT:0},changes:[],codes:baseCodes,schedule:[['08:00','12:00','13:00','16:30'],['08:00','12:00','13:00','16:30'],['08:00','12:00','',''],['08:00','12:00','13:00','16:30'],['08:00','12:00','13:00','15:30'],['','','',''],['','','','']],days:{}});
-let state;try{state={...defaultState(),...JSON.parse(localStorage.getItem(STORE)||'{}')};}catch{state=defaultState()}
-// Ajoute les nouveaux codes standards aux profils déjà enregistrés, sans toucher aux codes personnalisés.
-for(const c of baseCodes){if(!state.codes.some(existing=>existing.code===c.code))state.codes.push(c)}
-state.counters={CA:state.leave??25,RTT:state.rtt??0,FORM:0,JM:0,FRAC:0,JNT:0,...(state.counters||{})};
+// --- Profils d'agents (v12) ---
+// Les données sont rangées par agent : {version:2,currentAgentId,agents:[{id,...profil}]}.
+// `state` désigne toujours le profil de l'agent courant, pour que tous les écrans
+// (calendrier, saisie, bilan, exports) travaillent sur l'agent choisi.
+function makeAgentId(){return 'agent-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)}
+function normalizeAgent(raw,fallbackName){
+ let a={...defaultState(),...(raw&&typeof raw==='object'?raw:{})};
+ if(!a.id)a.id=makeAgentId();
+ if(!a.name||a.name==='Mon profil')a.name=fallbackName||'Jérôme Lochon';
+ if(!Array.isArray(a.codes)||!a.codes.length)a.codes=JSON.parse(JSON.stringify(baseCodes));
+ // Ajoute les nouveaux codes standards aux profils déjà enregistrés, sans toucher aux codes personnalisés.
+ for(const c of baseCodes){if(!a.codes.some(existing=>existing.code===c.code))a.codes.push({...c})}
+ a.counters={CA:a.leave??25,RTT:a.rtt??0,FORM:0,JM:0,FRAC:0,JNT:0,...(a.counters||{})};
+ if(!a.days||typeof a.days!=='object')a.days={};
+ if(!Array.isArray(a.changes))a.changes=[];
+ if(!Array.isArray(a.schedule)||a.schedule.length!==7)a.schedule=defaultState().schedule;
+ return a;
+}
+function storeFromData(data){
+ // Accepte le format v12 (plusieurs agents) et l'ancien format v11 (un seul profil).
+ if(data&&Array.isArray(data.agents)&&data.agents.length){
+  let agents=data.agents.map((a,i)=>normalizeAgent(a,i===0?'Jérôme Lochon':'Agent '+(i+1)));
+  let current=agents.some(a=>a.id===data.currentAgentId)?data.currentAgentId:agents[0].id;
+  return {version:2,currentAgentId:current,agents};
+ }
+ // Anciennes données d'un seul agent : elles deviennent le premier agent, sans perte.
+ return {version:2,currentAgentId:null,agents:[normalizeAgent(data&&typeof data==='object'?data:{},'Jérôme Lochon')]};
+}
+let store;try{store=storeFromData(JSON.parse(localStorage.getItem(STORE)||'{}'))}catch{store=storeFromData({})}
+if(!store.currentAgentId)store.currentAgentId=store.agents[0].id;
+let state=store.agents.find(a=>a.id===store.currentAgentId)||store.agents[0];
 let selectedDate='';let deferredInstall=null;
-function save(){localStorage.setItem(STORE,JSON.stringify(state));render()};function pad(n){return String(n).padStart(2,'0')}function iso(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}function fmtHours(min){let h=Math.floor(Math.abs(min)/60),m=Math.abs(min)%60;return `${min<0?'-':''}${h} h ${pad(m)}`}function minutes(t){if(!t)return null;let [h,m]=t.split(':').map(Number);return h*60+m}function dayMinutes(day){const ms=minutes(day.ms),me=minutes(day.me),as=minutes(day.as),ae=minutes(day.ae),xs=minutes(day.xs),xe=minutes(day.xe);let sum=0;const hasSplit=(ms!==null&&me!==null)||(as!==null&&ae!==null);if(!hasSplit&&ms!==null&&ae!==null){sum=Math.max(0,ae-ms)}else{[[ms,me],[as,ae],[xs,xe]].forEach(([a,b])=>{if(a!==null&&b!==null&&b>=a)sum+=b-a})}return Math.max(0,sum-(Number(day.br)||0))}function dateObj(s){return new Date(s+'T12:00:00')}function yearStart(y){return `${y}-01-01`}function yearEnd(y){return `${y}-12-31`}
+function persist(){store.currentAgentId=state.id;localStorage.setItem(STORE,JSON.stringify(store))}
+function save(){persist();render()}
+function switchAgent(id){
+ let next=store.agents.find(a=>a.id===id);if(!next||next===state)return;
+ let keepYear=state.year;state=next;state.year=keepYear;
+ selectedDate=selectedDate&&selectedDate.startsWith(keepYear+'-')?selectedDate:yearStart(keepYear);
+ persist();render();selectDay(selectedDate);
+}
+function addAgent(name){
+ name=String(name||'').trim();if(!name)return null;
+ let a=normalizeAgent({name,year:state.year,codes:JSON.parse(JSON.stringify(state.codes))},name);
+ store.agents.push(a);switchAgent(a.id);return a;
+}
+function renameAgent(id,name){
+ let a=store.agents.find(x=>x.id===id);name=String(name||'').trim();
+ if(!a||!name)return false;a.name=name;save();return true;
+}
+function deleteAgent(id){
+ if(store.agents.length<=1)return false;
+ let idx=store.agents.findIndex(a=>a.id===id);if(idx<0)return false;
+ let wasCurrent=store.agents[idx]===state;
+ store.agents.splice(idx,1);
+ if(wasCurrent){state=store.agents[0];selectedDate=yearStart(state.year);persist();render();selectDay(selectedDate)}
+ else save();
+ return true;
+}
+function renderAgentUI(){
+ let sel=$('agentSelect');if(sel){sel.innerHTML=store.agents.map(a=>`<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('');sel.value=state.id}
+ document.querySelectorAll('.current-agent-name').forEach(el=>el.textContent=state.name);
+ let list=$('agentsList');if(list){
+  list.innerHTML=store.agents.map(a=>`<div class="agent-row ${a===state?'current':''}"><strong>${escapeHtml(a.name)}</strong>${a===state?'<span class="agent-current-tag">Agent affiché</span>':`<button type="button" class="outline" data-agent-open="${escapeHtml(a.id)}">Ouvrir</button>`}<button type="button" class="outline" data-agent-rename="${escapeHtml(a.id)}">Renommer</button><button type="button" class="danger-outline" data-agent-delete="${escapeHtml(a.id)}" ${store.agents.length<=1?'disabled title="Le dernier agent ne peut pas être supprimé"':''}>Supprimer</button></div>`).join('');
+ }
+}
+function pad(n){return String(n).padStart(2,'0')}function iso(y,m,d){return `${y}-${pad(m+1)}-${pad(d)}`}function fmtHours(min){let h=Math.floor(Math.abs(min)/60),m=Math.abs(min)%60;return `${min<0?'-':''}${h} h ${pad(m)}`}function minutes(t){if(!t)return null;let [h,m]=t.split(':').map(Number);return h*60+m}function dayMinutes(day){const ms=minutes(day.ms),me=minutes(day.me),as=minutes(day.as),ae=minutes(day.ae),xs=minutes(day.xs),xe=minutes(day.xe);let sum=0;const hasSplit=(ms!==null&&me!==null)||(as!==null&&ae!==null);if(!hasSplit&&ms!==null&&ae!==null){sum=Math.max(0,ae-ms)}else{[[ms,me],[as,ae],[xs,xe]].forEach(([a,b])=>{if(a!==null&&b!==null&&b>=a)sum+=b-a})}return Math.max(0,sum-(Number(day.br)||0))}function dateObj(s){return new Date(s+'T12:00:00')}function yearStart(y){return `${y}-01-01`}function yearEnd(y){return `${y}-12-31`}
 function codeInfo(code){return state.codes.find(c=>c.code===code)||state.codes[0]}function getSegment(date){let list=[{date:state.quotityStart||yearStart(state.year),q:Number(state.quotity)||100,t:Number(state.target)||1607},...state.changes].filter(x=>x.date<=date).sort((a,b)=>a.date.localeCompare(b.date));return list[list.length-1]||{date:yearStart(state.year),q:Number(state.quotity)||100,t:Number(state.target)||1607}}
 function targetForDate(date){let y=Number(date.slice(0,4)),daysYear=(new Date(y+1,0,1)-new Date(y,0,1))/86400000,seg=getSegment(date);let target=Number(seg.t),q=Number(seg.q);if(!Number.isFinite(target)||target<=0||target>4000)target=1607;if(!Number.isFinite(q)||q<=0||q>100)q=100;return target*q/100/daysYear}
 function targetYear(){let y=state.year,total=0;let start=dateObj(yearStart(y)),end=dateObj(yearEnd(y));for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){let s=iso(y,d.getMonth(),d.getDate());total+=targetForDate(s)}return total}
@@ -37,15 +97,15 @@ function renderSummary(){
  let codeRows=state.codes.map(c=>`<th>${c.code}</th>`).join('');
  let monthlyRows=monthly.map((month,idx)=>`<tr><td>${month.name}</td><td>${month.workedDays}</td><td>${fmtHours(month.totalMinutes)}</td><td>${fmtHours(Math.round(month.forecast))}</td></tr>`).join('');
  let details=monthly.map(month=>{let rows=state.codes.filter(c=>month.byCode[c.code]).map(c=>{let x=month.byCode[c.code];return `<tr><td><span class="code-chip" style="background:${c.color}">${c.code}</span> ${c.label}</td><td>${x.days}</td><td>${fmtHours(x.minutes)}</td></tr>`}).join('');return `<details class="month-detail"><summary>${month.name} · ${month.workedDays} jour(s) travaillé(s) · ${fmtHours(month.totalMinutes)}</summary><div class="table-scroll"><table class="summary-table"><thead><tr><th>Catégorie</th><th>Jours</th><th>Heures</th></tr></thead><tbody>${rows||'<tr><td colspan="3">Aucune saisie ce mois-ci</td></tr>'}</tbody></table></div></details>`}).join('');
- $('summaryContent').innerHTML=`<div class="form-card summary-totals"><h3>Total de l'année</h3><div class="stats" style="padding:0"><div><span class="muted tiny">Jours travaillés</span><strong>${grand.days}</strong></div><div><span class="muted tiny">Heures travaillées</span><strong>${fmtHours(grand.hours)}</strong></div><div><span class="muted tiny">Objectif annuel</span><strong>${fmtHours(Math.round(targetYear()*60))}</strong></div></div></div><h3 class="summary-subtitle">Nombre de jours par catégorie — année ${y}</h3><div class="table-scroll"><table class="summary-table"><thead><tr><th>Catégorie</th><th>Jours</th><th>Heures</th></tr></thead><tbody>${state.codes.filter(c=>yearByCode[c.code]).map(c=>{let x=yearByCode[c.code];return `<tr><td><span class="code-chip" style="background:${c.color}">${c.code}</span> ${c.label}</td><td>${x.days}</td><td>${fmtHours(x.minutes)}</td></tr>`}).join('')||'<tr><td colspan="3">Aucune saisie cette année</td></tr>'}</tbody></table></div><h3 class="summary-subtitle">Récapitulatif par mois</h3><div class="table-scroll"><table class="summary-table"><thead><tr><th>Mois</th><th>Jours travaillés</th><th>Heures réalisées</th><th>Prévisionnel</th></tr></thead><tbody>${monthlyRows}</tbody></table></div><h3 class="summary-subtitle">Détail mensuel par activité</h3><p class="tiny muted">Ouvre un mois pour voir les jours et les heures par catégorie : travail, congés, entretien, ALSH, RTT, maladie, etc.</p>${details}<p class="tiny muted">Les jours de repos du samedi et du dimanche sont exclus du prévisionnel par défaut. Ils restent modifiables : une journée saisie le week-end est prise en compte. Le traitement des congés, RTT, jours fériés et autres absences dépend des règles de votre collectivité.</p>`;
+ $('summaryContent').innerHTML=`<div class="form-card summary-totals"><h3>Total de l'année — ${escapeHtml(state.name)}</h3><div class="stats" style="padding:0"><div><span class="muted tiny">Jours travaillés</span><strong>${grand.days}</strong></div><div><span class="muted tiny">Heures travaillées</span><strong>${fmtHours(grand.hours)}</strong></div><div><span class="muted tiny">Objectif annuel</span><strong>${fmtHours(Math.round(targetYear()*60))}</strong></div></div></div><h3 class="summary-subtitle">Nombre de jours par catégorie — année ${y}</h3><div class="table-scroll"><table class="summary-table"><thead><tr><th>Catégorie</th><th>Jours</th><th>Heures</th></tr></thead><tbody>${state.codes.filter(c=>yearByCode[c.code]).map(c=>{let x=yearByCode[c.code];return `<tr><td><span class="code-chip" style="background:${c.color}">${c.code}</span> ${c.label}</td><td>${x.days}</td><td>${fmtHours(x.minutes)}</td></tr>`}).join('')||'<tr><td colspan="3">Aucune saisie cette année</td></tr>'}</tbody></table></div><h3 class="summary-subtitle">Récapitulatif par mois</h3><div class="table-scroll"><table class="summary-table"><thead><tr><th>Mois</th><th>Jours travaillés</th><th>Heures réalisées</th><th>Prévisionnel</th></tr></thead><tbody>${monthlyRows}</tbody></table></div><h3 class="summary-subtitle">Détail mensuel par activité</h3><p class="tiny muted">Ouvre un mois pour voir les jours et les heures par catégorie : travail, congés, entretien, ALSH, RTT, maladie, etc.</p>${details}<p class="tiny muted">Les jours de repos du samedi et du dimanche sont exclus du prévisionnel par défaut. Ils restent modifiables : une journée saisie le week-end est prise en compte. Le traitement des congés, RTT, jours fériés et autres absences dépend des règles de votre collectivité.</p>`;
 }
-function render(){ $('yearSelect').value=state.year;fillExportMonths();renderStats();renderLegend();renderCalendar();renderSettings();renderSummary()}
+function render(){ $('yearSelect').value=state.year;renderAgentUI();fillExportMonths();renderStats();renderLegend();renderCalendar();renderSettings();renderSummary()}
 function switchTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===name+'Panel'));}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));$('yearSelect').addEventListener('change',e=>{state.year=Number(e.target.value);selectedDate=yearStart(state.year);render()});function fillYears(){let y=new Date().getFullYear();$('yearSelect').innerHTML=Array.from({length:7},(_,i)=>y-2+i).map(v=>`<option>${v}</option>`).join('');$('yearSelect').value=state.year}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));$('yearSelect').addEventListener('change',e=>{state.year=Number(e.target.value);selectedDate=yearStart(state.year);persist();render()});function fillYears(){let y=new Date().getFullYear();$('yearSelect').innerHTML=Array.from({length:7},(_,i)=>y-2+i).map(v=>`<option>${v}</option>`).join('');$('yearSelect').value=state.year}
 ['morningStart','morningEnd','afternoonStart','afternoonEnd','extraStart','extraEnd','breakMinutes'].forEach(id=>$(id).addEventListener('input',updateDayTotal));$('dayDate').addEventListener('change',e=>{selectedDate=e.target.value;let v=state.days[selectedDate];if(v)selectDay(selectedDate);else{renderCalendar();renderSelectedPreview()}});
 $('dayCodeToggle').addEventListener('click',()=>{let open=$('dayCodeButtons').classList.toggle('hidden')===false;$('dayCodeToggle').setAttribute('aria-expanded',String(open))});
 $('dayForm').addEventListener('submit',e=>{e.preventDefault();let date=$('dayDate').value;if(!date)return;let v={code:$('dayCode').value,ms:$('morningStart').value,me:$('morningEnd').value,as:$('afternoonStart').value,ae:$('afternoonEnd').value,xs:$('extraStart').value,xe:$('extraEnd').value,br:Number($('breakMinutes').value)||0,note:$('dayNote').value};if(dayMinutes(v)<0)return;state.days[date]=v;selectedDate=date;save();showNotice('Journée enregistrée',`La journée du ${date} a été enregistrée. Durée calculée : ${fmtHours(dayMinutes(v))}.`)});$('clearDay').onclick=()=>{let date=$('dayDate').value;if(state.days[date]){delete state.days[date];save();selectDay(date);showNotice('Journée effacée','La saisie de cette journée a été supprimée.')}};
-$('profileForm').addEventListener('submit',e=>{e.preventDefault();state.name=$('agentName').value;state.quotity=Number($('quotity').value)||100;state.target=Number($('annualTarget').value)||1607;state.quotityStart=$('quotityStart').value||yearStart(state.year);state.leave=Number($('annualLeave').value)||0;state.rtt=Number($('rttDays').value)||0;save();showNotice('Profil enregistré','Les paramètres du profil ont été mis à jour.')});$('counterForm').addEventListener('submit',e=>{e.preventDefault();document.querySelectorAll('[data-counter]').forEach(input=>state.counters[input.dataset.counter]=Math.max(0,Number(input.value)||0));state.leave=state.counters.CA;state.rtt=state.counters.RTT;save();showNotice('Compteurs enregistrés','Les droits annuels ont été mis à jour. Les consommations sont calculées à partir des journées saisies.')});
+$('profileForm').addEventListener('submit',e=>{e.preventDefault();state.name=$('agentName').value.trim()||state.name;state.quotity=Number($('quotity').value)||100;state.target=Number($('annualTarget').value)||1607;state.quotityStart=$('quotityStart').value||yearStart(state.year);state.leave=Number($('annualLeave').value)||0;state.rtt=Number($('rttDays').value)||0;save();showNotice('Profil enregistré','Les paramètres du profil ont été mis à jour.')});$('counterForm').addEventListener('submit',e=>{e.preventDefault();document.querySelectorAll('[data-counter]').forEach(input=>state.counters[input.dataset.counter]=Math.max(0,Number(input.value)||0));state.leave=state.counters.CA;state.rtt=state.counters.RTT;save();showNotice('Compteurs enregistrés','Les droits annuels ont été mis à jour. Les consommations sont calculées à partir des journées saisies.')});
 $('changeForm').addEventListener('submit',e=>{e.preventDefault();let date=$('changeDate').value;if(!date)return;state.changes=state.changes.filter(c=>c.date!==date);state.changes.push({date,q:Number($('newQuotity').value),t:Number($('newTarget').value)});save();showNotice('Changement ajouté',`La nouvelle quotité de ${$('newQuotity').value}% s'applique à partir du ${date}. Les heures antérieures sont conservées.`)});
 $('weeklySchedule').addEventListener('input',()=>{});$('scheduleForm').addEventListener('submit',e=>{e.preventDefault();document.querySelectorAll('[data-week]').forEach(inp=>state.schedule[Number(inp.dataset.week)][Number(inp.dataset.slot)]=inp.value);save();showNotice('Horaires enregistrés','Les horaires habituels ont été mis à jour. Les journées déjà saisies ne sont pas modifiées.')});$('codesList').addEventListener('change',e=>{let i=e.target.dataset.codeLabel??e.target.dataset.codeColor;if(i===undefined)return;let c=state.codes[Number(i)];if(e.target.dataset.codeLabel!==undefined)c.label=e.target.value;if(e.target.dataset.codeColor!==undefined)c.color=e.target.value;save()});$('codesList').addEventListener('click',e=>{let i=e.target.dataset.deleteCode;if(i!==undefined){let c=state.codes.splice(Number(i),1)[0];Object.values(state.days).forEach(d=>{if(d.code===c.code)d.code='TR'});save()}});$('addCode').onclick=()=>{let code=$('newCode').value.trim().toUpperCase(),label=$('newLabel').value.trim();if(!code||!label)return showNotice('Informations manquantes','Indiquez une abréviation et un libellé.');if(state.codes.some(c=>c.code===code))return showNotice('Code déjà utilisé','Choisissez une autre abréviation.');state.codes.push({code,label,color:$('newColor').value});$('newCode').value='';$('newLabel').value='';save()};$('changesList').addEventListener('click',e=>{let d=e.target.dataset.change;if(d){state.changes=state.changes.filter(c=>c.date!==d);save()}});
 
@@ -65,10 +125,10 @@ function exportPdfMonth(){
   dayRows.push(`<tr><td>${dateObj(date).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</td><td><span class="chip" style="background:${info.color}">${escapeHtml(code)}</span> ${escapeHtml(info.label)}</td><td>${ranges}</td><td>${Number(v.br)||0} min</td><td class="num">${fmtHours(mins)}</td><td>${escapeHtml(v.note||'')}</td></tr>`);
  }
  let catRows=state.codes.filter(c=>byCode[c.code]).map(c=>{let x=byCode[c.code];return `<tr><td><span class="chip" style="background:${c.color}">${escapeHtml(c.code)}</span> ${escapeHtml(c.label)}</td><td class="num">${x.days}</td><td class="num">${fmtHours(x.minutes)}</td></tr>`}).join('');
- let html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Mon Temps Territorial — ${monthName}</title><style>
+ let html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Mon Temps Territorial — ${escapeHtml(state.name)} — ${monthName}</title><style>
  @page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#17323a;margin:0}h1{font-size:22px;margin:0 0 4px;color:#176b80}h2{font-size:16px;margin:22px 0 8px;color:#176b80}.sub{color:#5b737a;margin:0 0 14px}.cards{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.card{border:1px solid #cfe0e4;border-radius:10px;padding:10px 14px;min-width:130px}.card span{display:block;color:#5b737a;font-size:12px}.card strong{font-size:18px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #dbe7ea;padding:7px 8px;text-align:left;vertical-align:top}th{background:#eef5f6}.num{text-align:right;white-space:nowrap}.chip{display:inline-block;color:#fff;font-weight:bold;border-radius:6px;padding:2px 7px;font-size:11px}.foot{color:#5b737a;font-size:11px;margin-top:18px}@media print{button{display:none}}
  </style></head><body>
- <h1>Mon Temps Territorial — ${monthName}</h1>
+ <h1>Mon Temps Territorial — ${escapeHtml(state.name)} — ${monthName}</h1>
  <p class="sub">${escapeHtml(state.name||'Mon profil')} · Export mensuel du ${new Date().toLocaleDateString('fr-FR')}</p>
  <div class="cards"><div class="card"><span>Jours travaillés</span><strong>${workedDays}</strong></div><div class="card"><span>Heures travaillées</span><strong>${fmtHours(workedMinutes)}</strong></div><div class="card"><span>Total toutes catégories</span><strong>${fmtHours(totalMinutes)}</strong></div></div>
  <h2>Détail des heures par catégorie</h2>
@@ -82,7 +142,7 @@ function exportPdfMonth(){
  w.document.open();w.document.write(html);w.document.close();
 }
 
-$('exportCsv').onclick=()=>{let rows=[['Date','Code','Début matin','Fin matin','Début après-midi','Fin après-midi','Autre début','Autre fin','Pause minutes','Total minutes','Note']];Object.entries(state.days).filter(([d])=>d.startsWith(state.year+'-')).sort(([a],[b])=>a.localeCompare(b)).forEach(([d,v])=>rows.push([d,v.code,v.ms,v.me,v.as,v.ae,v.xs,v.xe,v.br,dayMinutes(v),v.note]));let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(';')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`mon-temps-${state.year}.csv`;a.click();URL.revokeObjectURL(a.href)};
+$('exportCsv').onclick=()=>{let rows=[['Agent','Date','Code','Début matin','Fin matin','Début après-midi','Fin après-midi','Autre début','Autre fin','Pause minutes','Total minutes','Note']];Object.entries(state.days).filter(([d])=>d.startsWith(state.year+'-')).sort(([a],[b])=>a.localeCompare(b)).forEach(([d,v])=>rows.push([state.name,d,v.code,v.ms,v.me,v.as,v.ae,v.xs,v.xe,v.br,dayMinutes(v),v.note]));let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(';')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`mon-temps-${state.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'agent'}-${state.year}.csv`;a.click();URL.revokeObjectURL(a.href)};
 function showNotice(title,text){$('noticeTitle').textContent=title;$('noticeText').textContent=text;$('noticeDialog').showModal()}$('closeNotice').onclick=()=>$('noticeDialog').close();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').classList.remove('hidden')});$('installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').classList.add('hidden')}};
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});fillYears();selectedDate=yearStart(state.year);$('dayDate').value=selectedDate;$('quotityStart').value=state.quotityStart;render();selectDay(selectedDate);
 
@@ -102,10 +162,10 @@ function exportPdfYear(){
  let s=allStats(),gap=Math.round(s.real-s.objective);
  let monthRows=months.map((mo,m)=>`<tr><td>${new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long'})}</td><td class="num">${mo.workedDays}</td><td class="num">${fmtHours(mo.workedMinutes)}</td><td class="num">${fmtHours(mo.totalMinutes)}</td></tr>`).join('');
  let details=months.map((mo,m)=>{let name=new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});return `<h2 style="page-break-before:always">${name}</h2><p class="sub">${mo.workedDays} jour(s) travaillé(s) · ${fmtHours(mo.workedMinutes)} travaillées · total toutes catégories ${fmtHours(mo.totalMinutes)}</p><h3>Détail des heures par catégorie</h3><table><thead><tr><th>Catégorie</th><th class="num">Jours</th><th class="num">Heures</th></tr></thead><tbody>${catRowsHtml(mo.byCode)||'<tr><td colspan="3">Aucune saisie ce mois-ci</td></tr>'}</tbody></table><h3>Détail jour par jour</h3><table><thead><tr><th>Date</th><th>Catégorie</th><th>Horaires</th><th>Pause</th><th class="num">Durée</th><th>Note</th></tr></thead><tbody>${mo.dayRows.join('')||'<tr><td colspan="6">Aucune saisie ce mois-ci</td></tr>'}</tbody></table>`}).join('');
- let html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Mon Temps Territorial — Année ${y}</title><style>
+ let html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Mon Temps Territorial — ${escapeHtml(state.name)} — Année ${y}</title><style>
  @page{size:A4;margin:14mm}body{font-family:Arial,Helvetica,sans-serif;color:#17323a;margin:0}h1{font-size:22px;margin:0 0 4px;color:#176b80}h2{font-size:17px;margin:22px 0 8px;color:#176b80}h3{font-size:14px;margin:16px 0 6px;color:#176b80}.sub{color:#5b737a;margin:0 0 14px}.cards{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.card{border:1px solid #cfe0e4;border-radius:10px;padding:10px 14px;min-width:130px}.card span{display:block;color:#5b737a;font-size:12px}.card strong{font-size:18px}.neg{color:#dc2626}.pos{color:#059669}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #dbe7ea;padding:7px 8px;text-align:left;vertical-align:top}th{background:#eef5f6}.num{text-align:right;white-space:nowrap}.chip{display:inline-block;color:#fff;font-weight:bold;border-radius:6px;padding:2px 7px;font-size:11px}.foot{color:#5b737a;font-size:11px;margin-top:18px}
  </style></head><body>
- <h1>Mon Temps Territorial — Année ${y}</h1>
+ <h1>Mon Temps Territorial — ${escapeHtml(state.name)} — Année ${y}</h1>
  <p class="sub">${escapeHtml(state.name||'Mon profil')} · Export annuel détaillé du ${new Date().toLocaleDateString('fr-FR')}</p>
  <div class="cards"><div class="card"><span>Objectif annuel</span><strong>${fmtHours(Math.round(s.objective))}</strong></div><div class="card"><span>Heures réalisées</span><strong>${fmtHours(s.real)}</strong></div><div class="card"><span>Écart à l'objectif</span><strong class="${gap>=0?'pos':'neg'}">${gap>0?'+':''}${fmtHours(gap)}</strong></div><div class="card"><span>Jours travaillés</span><strong>${workedDays}</strong></div><div class="card"><span>Heures travaillées</span><strong>${fmtHours(workedMinutes)}</strong></div><div class="card"><span>Total toutes catégories</span><strong>${fmtHours(totalMinutes)}</strong></div></div>
  <h2>Détail des heures par catégorie — année ${y}</h2>
@@ -143,3 +203,61 @@ function showDayBubble(date){
  $('bubbleEdit').onclick=()=>{closeDayBubble();selectDay(date);switchTab('entry')};
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDayBubble()});
+
+// Sauvegarde / restauration des données par fichier.
+function backupData(){
+ persist();
+ let payload={app:'mon-temps-territorial',version:2,savedAt:new Date().toISOString(),data:store};
+ let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=`mon-temps-territorial-sauvegarde-${new Date().toISOString().slice(0,10)}.json`;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ showNotice('Sauvegarde téléchargée',`Conservez ce fichier en lieu sûr. Il contient les ${store.agents.length} agent(s), leurs heures, catégories et réglages.`);
+}
+function restoreData(file){
+ if(!file)return;
+ file.text().then(text=>{
+  let parsed;try{parsed=JSON.parse(text)}catch{showNotice('Fichier illisible',"Ce fichier n'est pas une sauvegarde valide de Mon Temps Territorial.");return}
+  let data=parsed&&parsed.data?parsed.data:parsed;
+  let isMulti=data&&Array.isArray(data.agents)&&data.agents.length&&data.agents.every(a=>a&&typeof a==='object'&&a.days&&typeof a.days==='object');
+  let isLegacy=data&&typeof data==='object'&&data.days&&typeof data.days==='object';
+  if(!isMulti&&!isLegacy){showNotice('Fichier illisible',"Ce fichier n'est pas une sauvegarde valide de Mon Temps Territorial.");return}
+  if(!confirm('Restaurer cette sauvegarde ? Les données présentes sur cet appareil (tous les agents) seront remplacées par celles du fichier.'))return;
+  store=storeFromData(data);
+  if(!store.currentAgentId)store.currentAgentId=store.agents[0].id;
+  state=store.agents.find(a=>a.id===store.currentAgentId)||store.agents[0];
+  selectedDate=yearStart(state.year);save();selectDay(selectedDate);
+  showNotice('Sauvegarde restaurée',`Les données ont été restaurées sur cet appareil : ${store.agents.length} agent(s).`);
+ }).catch(()=>showNotice('Fichier illisible',"Impossible de lire ce fichier de sauvegarde."));
+}
+$('backupData').onclick=backupData;
+$('restoreData').addEventListener('change',e=>{restoreData(e.target.files[0]);e.target.value=''});
+
+// Gestion des agents : sélecteur en haut + liste dans Paramètres.
+$('agentSelect').addEventListener('change',e=>switchAgent(e.target.value));
+$('addAgent').onclick=()=>{
+ let name=$('newAgentName').value.trim();
+ if(!name)return showNotice('Nom manquant',"Indiquez le nom du nouvel agent, par exemple « Marie Dupont ».");
+ if(store.agents.some(a=>a.name.toLowerCase()===name.toLowerCase()))return showNotice('Agent déjà présent',`Un agent nommé « ${name} » existe déjà. Choisissez un nom différent, ou ouvrez l'agent existant dans la liste.`);
+ $('newAgentName').value='';addAgent(name);
+ showNotice('Agent ajouté',`L'agent « ${name} » a été créé et est maintenant affiché. Réglez son objectif et ses compteurs dans Paramètres, puis saisissez ses journées.`);
+};
+$('newAgentName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('addAgent').click()}});
+$('agentsList').addEventListener('click',e=>{
+ let openId=e.target.dataset.agentOpen,renameId=e.target.dataset.agentRename,deleteId=e.target.dataset.agentDelete;
+ if(openId){switchAgent(openId);window.scrollTo({top:0,behavior:'smooth'});return}
+ if(renameId){
+  let a=store.agents.find(x=>x.id===renameId);if(!a)return;
+  let name=prompt("Nouveau nom de l'agent :",a.name);
+  if(name===null)return;
+  if(!name.trim())return showNotice('Nom manquant',"Le nom de l'agent ne peut pas être vide.");
+  renameAgent(renameId,name);return;
+ }
+ if(deleteId){
+  let a=store.agents.find(x=>x.id===deleteId);if(!a)return;
+  if(store.agents.length<=1)return showNotice('Suppression impossible',"C'est le dernier agent : il ne peut pas être supprimé.");
+  if(!confirm(`Supprimer l'agent « ${a.name} » ?\n\nToutes ses saisies, son objectif et ses compteurs seront supprimés de cet appareil. Pensez à faire une sauvegarde avant si vous voulez les conserver.\n\nCette suppression est définitive sur cet appareil.`))return;
+  deleteAgent(deleteId);
+  showNotice('Agent supprimé',`L'agent « ${a.name} » et ses données ont été supprimés de cet appareil.`);
+ }
+});

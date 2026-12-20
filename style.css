@@ -15,3 +15,11 @@
 .stat-neg{background:#fff1f2!important;border:1px solid #fecdd3}.stat-neg strong{color:#dc2626}.stat-pos{background:#ecfdf5!important;border:1px solid #a7f3d0}.stat-pos strong{color:#059669}
 
 .bubble-overlay{position:fixed;inset:0;background:rgba(10,30,38,.45);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}.bubble-card{background:#fff;color:#17323a;border-radius:18px;padding:18px;max-width:380px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.25)}.bubble-date{font-weight:800;font-size:17px;text-transform:capitalize}.bubble-cat{margin-top:10px}.bubble-lines{margin-top:10px;line-height:1.55;font-size:15px}.bubble-actions{display:flex;gap:10px;margin-top:16px}.bubble-actions button{flex:1;padding:11px;border-radius:12px}
+
+.backup-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.backup-restore{display:inline-flex;align-items:center;cursor:pointer;padding:10px 16px;border-radius:12px}
+
+/* Profils d'agents (v12) */
+.hero-selects{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.hero-selects .year-select select{min-width:150px}
+.agents-list{display:grid;gap:8px;margin:12px 0}.agent-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:11px;padding:10px 12px}.agent-row.current{border-color:var(--brand);background:#edf6f7}.agent-row strong{flex:1;min-width:120px}.agent-row .agent-current-tag{font-size:11px;font-weight:800;color:var(--brand);text-transform:uppercase;letter-spacing:.6px}.agent-row button{padding:8px 11px}.agent-row button:disabled{opacity:.45;cursor:not-allowed}.danger-outline{background:#fff;border:1px solid #e3b7b7;color:#b24c4c;border-radius:9px;font-weight:700;cursor:pointer;font:inherit;font-size:13px}
+.add-agent{align-items:end}.add-agent-btn{display:flex}.add-agent-btn button{width:100%}
+@media(max-width:760px){.hero-selects{width:100%}.hero-selects .year-select{flex:1}.hero-selects .year-select select{width:100%}}

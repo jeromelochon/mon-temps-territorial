@@ -1,10 +1,10 @@
-MON TEMPS TERRITORIAL — VERSION V4
+MON TEMPS TERRITORIAL — VERSION 12 (AGENTS DU SIVOS)
 
 Contenu complet du site : index.html, app.js, sw.js, style.css, manifest.webmanifest et icon.svg.
 
 INSTALLATION SUR GITHUB PAGES
 1. Décompresser cette archive.
-2. Ouvrir le dossier Mon-Temps-Territorial-V4.
+2. Les fichiers sont directement dans l'archive, sans dossier.
 3. Dans le dépôt GitHub, remplacer les fichiers à la racine par les fichiers de ce dossier (ne pas envoyer le dossier lui-même dans un sous-dossier).
 4. Attendre la publication GitHub Pages.
 5. Recharger le site. Si l'ancienne version reste affichée, fermer l'application installée et ouvrir l'adresse dans Chrome, puis recharger.
@@ -30,3 +30,11 @@ Ajout dans le Bilan : tableau « Nombre de jours par catégorie » pour l'année
 Version 10 : bulle info au clic sur une date du calendrier annuel (catégorie, horaires, pause, durée, note), avec boutons Modifier et Fermer.
 
 Pied de page : « Application réalisée par Jérôme Lochon » en gras.
+
+Version 11 : sauvegarde par fichier dans Paramètres > Sauvegarde de mes données. « Sauvegarder mes données » télécharge un fichier .json avec toutes les heures, catégories et réglages ; « Restaurer une sauvegarde » recharge ce fichier sur n'importe quel appareil (remplace les données présentes, après confirmation).
+
+Version 12 : profils d'agents. En haut de l'écran, à côté de l'année, un menu « Agent » permet de choisir l'agent affiché ; le calendrier, la saisie, le bilan et les exports (PDF mensuel, PDF annuel, CSV) concernent l'agent choisi, dont le nom apparaît dans les titres. Dans Paramètres > Agents du SIVOS : ajouter un agent (nom), ouvrir, renommer ou supprimer un agent (confirmation demandée ; le dernier agent ne peut pas être supprimé ; ses données partent avec lui, sauvegarder avant). Chaque agent a ses propres saisies, objectif annuel, compteurs de congés et codes (les codes de l'agent affiché sont copiés à la création du nouvel agent, puis chaque agent les modifie indépendamment).
+
+Migration sans perte : les données déjà présentes deviennent automatiquement le premier agent (« Jérôme Lochon » si aucun nom n'avait été saisi, renommable). La sauvegarde par fichier contient maintenant TOUS les agents ; la restauration accepte aussi les anciennes sauvegardes version 11 (un seul agent).
+
+AVANT DE METTRE À JOUR SUR GITHUB : faire une sauvegarde par fichier (Paramètres > Sauvegarde de mes données > Sauvegarder mes données) et la conserver en lieu sûr. Ne pas partager ce fichier : il contient les données de tous les agents.

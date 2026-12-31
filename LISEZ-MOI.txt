@@ -1,6 +1,9 @@
-MON TEMPS TERRITORIAL — VERSION 13 (QUOTITÉ À VIRGULE + TEMPS HEBDOMADAIRE)
+MON TEMPS TERRITORIAL — VERSION 14 (SAISIE MULTIPLE + QUOTITÉ À VIRGULE)
 
-NOUVEAUTÉS DE LA V13
+NOUVEAUTÉS DEPUIS LA V13
+- V14 — SAISIE MULTIPLE : dans « Saisie quotidienne », un nouveau bloc « Saisie multiple » permet d'appliquer la journée remplie (type, horaires, pause, note) à plusieurs jours d'un coup : choisissez la période (Du / Au) et les jours de semaine concernés (Lun à Ven cochés par défaut), puis « Appliquer à ces jours ». Le nombre de jours est confirmé avant l'application, et les journées déjà saisies sur ces dates sont signalées car elles seront remplacées. Idéal pour une semaine complète de congés, de formation ou des horaires identiques.
+
+RAPPELS DE LA V13
 - Le champ « Quotité de travail » accepte les décimales à virgule : vous pouvez saisir 74,29 (l'ancien réglage refusait tout ce qui n'était pas un nombre entier).
 - Sous la quotité, un encadré calcule automatiquement le temps de travail correspondant : heures par semaine et objectif annuel affiché par l'application. Exemple : 74,29 % = 26 h par semaine, objectif affiché ≈ 1 193 h 50 par an.
 - IMPORTANT : le champ « Objectif annuel » contient la valeur de référence TEMPS PLEIN (par exemple 1 607). L'application applique la quotité toute seule pour afficher l'objectif réel de l'agent (ex. 74,29 % → 1 193 h 50 affichées). Ne mettez pas la valeur déjà réduite dans le champ Objectif, sinon la quotité serait comptée deux fois (cela donnait 886 h 54).

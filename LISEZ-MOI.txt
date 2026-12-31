@@ -1,6 +1,8 @@
-MON TEMPS TERRITORIAL — VERSION 14 (SAISIE MULTIPLE + QUOTITÉ À VIRGULE)
+MON TEMPS TERRITORIAL — VERSION 15 (CALENDRIER ANNUEL IMPRIMABLE)
 
 NOUVEAUTÉS DEPUIS LA V13
+- V15 — CALENDRIER ANNUEL IMPRIMABLE : bouton « Imprimer le calendrier annuel » dans l'onglet Calendrier annuel. L'impression sort uniquement le calendrier de l'agent affiché et de l'année choisie, en A4 paysage, 12 mois sur une page, avec les couleurs des codes et la légende, et un titre (année, nom de l'agent). Dans la fenêtre d'impression, choisissez votre imprimante ou « Enregistrer au format PDF ». Astuce : si les couleurs n'apparaissent pas, cochez « Graphiques d'arrière-plan » dans les options d'impression du navigateur.
+
 - V14 — SAISIE MULTIPLE : dans « Saisie quotidienne », un nouveau bloc « Saisie multiple » permet d'appliquer la journée remplie (type, horaires, pause, note) à plusieurs jours d'un coup : choisissez la période (Du / Au) et les jours de semaine concernés (Lun à Ven cochés par défaut), puis « Appliquer à ces jours ». Le nombre de jours est confirmé avant l'application, et les journées déjà saisies sur ces dates sont signalées car elles seront remplacées. Idéal pour une semaine complète de congés, de formation ou des horaires identiques.
 
 RAPPELS DE LA V13

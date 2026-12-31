@@ -1,4 +1,11 @@
-MON TEMPS TERRITORIAL — VERSION 12 (AGENTS DU SIVOS)
+MON TEMPS TERRITORIAL — VERSION 13 (QUOTITÉ À VIRGULE + TEMPS HEBDOMADAIRE)
+
+NOUVEAUTÉS DE LA V13
+- Le champ « Quotité de travail » accepte les décimales à virgule : vous pouvez saisir 74,29 (l'ancien réglage refusait tout ce qui n'était pas un nombre entier).
+- Sous la quotité, un encadré calcule automatiquement le temps de travail correspondant : heures par semaine et objectif annuel (base temps plein 35 h / semaine et 1 607 h / an). Exemple : 74,29 % = 26 h par semaine, objectif ≈ 1 193 h 50 par an.
+- Bouton « Mettre l'objectif annuel calculé » : remplit le champ « Objectif annuel » avec la valeur calculée depuis la quotité (vous pouvez toujours le modifier à la main ensuite).
+- Même correction dans le formulaire « Changement en cours d'année » : quotité à virgule acceptée et calcul affiché.
+- Vos données (agents, saisies, réglages) sont conservées : ne pas effacer les données du site.
 
 Contenu complet du site : index.html, app.js, sw.js, style.css, manifest.webmanifest et icon.svg.
 

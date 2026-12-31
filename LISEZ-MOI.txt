@@ -2,8 +2,8 @@ MON TEMPS TERRITORIAL — VERSION 13 (QUOTITÉ À VIRGULE + TEMPS HEBDOMADAIRE)
 
 NOUVEAUTÉS DE LA V13
 - Le champ « Quotité de travail » accepte les décimales à virgule : vous pouvez saisir 74,29 (l'ancien réglage refusait tout ce qui n'était pas un nombre entier).
-- Sous la quotité, un encadré calcule automatiquement le temps de travail correspondant : heures par semaine et objectif annuel (base temps plein 35 h / semaine et 1 607 h / an). Exemple : 74,29 % = 26 h par semaine, objectif ≈ 1 193 h 50 par an.
-- Bouton « Mettre l'objectif annuel calculé » : remplit le champ « Objectif annuel » avec la valeur calculée depuis la quotité (vous pouvez toujours le modifier à la main ensuite).
+- Sous la quotité, un encadré calcule automatiquement le temps de travail correspondant : heures par semaine et objectif annuel affiché par l'application. Exemple : 74,29 % = 26 h par semaine, objectif affiché ≈ 1 193 h 50 par an.
+- IMPORTANT : le champ « Objectif annuel » contient la valeur de référence TEMPS PLEIN (par exemple 1 607). L'application applique la quotité toute seule pour afficher l'objectif réel de l'agent (ex. 74,29 % → 1 193 h 50 affichées). Ne mettez pas la valeur déjà réduite dans le champ Objectif, sinon la quotité serait comptée deux fois (cela donnait 886 h 54).
 - Même correction dans le formulaire « Changement en cours d'année » : quotité à virgule acceptée et calcul affiché.
 - Vos données (agents, saisies, réglages) sont conservées : ne pas effacer les données du site.
 

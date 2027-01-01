@@ -1,6 +1,8 @@
-MON TEMPS TERRITORIAL — VERSION 17 (ANNÉE SCOLAIRE + ALIGNEMENT DES HORAIRES)
+MON TEMPS TERRITORIAL — VERSION 18 (HORAIRES HABITUELS AUTOMATIQUES EN SAISIE)
 
 NOUVEAUTÉS DEPUIS LA V13
+- V18 — HORAIRES AUTOMATIQUES : quand on sélectionne un jour pas encore saisi, le formulaire de saisie se remplit automatiquement avec les horaires habituels définis dans les Paramètres pour ce jour de la semaine (matin et après-midi). Il ne reste qu'à ajuster si la journée a été différente, puis enregistrer. Les journées déjà saisies gardent leurs horaires enregistrés, rien n'est écrasé.
+
 - V17 — ALIGNEMENT DES HORAIRES HABITUELS : dans Paramètres, la deuxième ligne d'horaires (Début 2 / Fin 2) est maintenant alignée exactement sous la première (Début / Fin) pour chaque jour de la semaine. Avant, Début 2 était décalé à gauche et son champ était écrasé.
 
 - V16 — ANNÉE SCOLAIRE : nouveau réglage par agent dans Paramètres > Profil : « Type d'année ». En choisissant « Année scolaire (septembre à août) », l'année va du 1er septembre au 31 août suivant et s'affiche « 2026-2027 ». Le calendrier annuel commence par septembre, octobre, novembre, décembre 2026 puis janvier à août 2027, avec l'année écrite à côté de chaque mois. Les compteurs (congés, RTT...), l'objectif annuel, l'écart à l'objectif, le bilan, les exports CSV/PDF et l'impression du calendrier suivent cette même période. Le réglage est propre à chaque agent : un agent peut être en année scolaire et un autre en année civile (janvier à décembre, comme avant). Les saisies déjà enregistrées ne sont pas perdues : elles restent rangées à leur date, et on peut revenir à l'année civile à tout moment.

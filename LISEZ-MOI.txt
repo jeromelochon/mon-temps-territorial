@@ -1,58 +1,44 @@
-MON TEMPS TERRITORIAL — VERSION 18 (HORAIRES HABITUELS AUTOMATIQUES EN SAISIE)
+MON TEMPS TERRITORIAL — VERSION 20 : JOURS SANS HORAIRES + FÉRIÉS
+==============================================================
 
-NOUVEAUTÉS DEPUIS LA V13
-- V18 — HORAIRES AUTOMATIQUES : quand on sélectionne un jour pas encore saisi, le formulaire de saisie se remplit automatiquement avec les horaires habituels définis dans les Paramètres pour ce jour de la semaine (matin et après-midi). Il ne reste qu'à ajuster si la journée a été différente, puis enregistrer. Les journées déjà saisies gardent leurs horaires enregistrés, rien n'est écrasé.
+NOUVEAUTÉS (demandées par Jéjé le 1er janvier 2027)
+---------------------------------------------------
+A) JOURS SANS HORAIRES PRÉDÉFINIS
+Les jours en CA, RTT, JF, Journée non travaillée (JNT), Fractionnement
+(FRAC) et Journée du Maire (JM) — ainsi que Repos, Maladie, Congé
+d'ancienneté, Grève et Absence justifiée — n'ont AUCUN horaire :
+- dès qu'un de ces codes est choisi dans la saisie, les champs horaires
+  se vident tout seuls ;
+- à l'enregistrement (saisie simple et saisie multiple), les horaires
+  sont forcés à vide pour ces codes ;
+- les journées déjà enregistrées avec ces codes ont été nettoyées :
+  leurs horaires sont effacés (le code et la note sont conservés).
+Important : ces journées comptent donc 0 heure réalisée, ce qui rend
+l'écart à l'objectif juste.
 
-- V17 — ALIGNEMENT DES HORAIRES HABITUELS : dans Paramètres, la deuxième ligne d'horaires (Début 2 / Fin 2) est maintenant alignée exactement sous la première (Début / Fin) pour chaque jour de la semaine. Avant, Début 2 était décalé à gauche et son champ était écrasé.
+B) JOURS FÉRIÉS AUTOMATIQUES (v19)
+Les jours fériés français sont désormais DÉJÀ POSÉS, pour tous les
+agents et pour toutes les années (de 3 ans en arrière à 5 ans en avant) :
 
-- V16 — ANNÉE SCOLAIRE : nouveau réglage par agent dans Paramètres > Profil : « Type d'année ». En choisissant « Année scolaire (septembre à août) », l'année va du 1er septembre au 31 août suivant et s'affiche « 2026-2027 ». Le calendrier annuel commence par septembre, octobre, novembre, décembre 2026 puis janvier à août 2027, avec l'année écrite à côté de chaque mois. Les compteurs (congés, RTT...), l'objectif annuel, l'écart à l'objectif, le bilan, les exports CSV/PDF et l'impression du calendrier suivent cette même période. Le réglage est propre à chaque agent : un agent peut être en année scolaire et un autre en année civile (janvier à décembre, comme avant). Les saisies déjà enregistrées ne sont pas perdues : elles restent rangées à leur date, et on peut revenir à l'année civile à tout moment.
+- Les 11 jours fériés de métropole : 1er janvier, lundi de Pâques,
+  1er mai, 8 mai, Ascension, lundi de Pentecôte, 14 juillet, 15 août,
+  1er novembre, 11 novembre, 25 décembre. Les dates mobiles (Pâques,
+  Ascension, Pentecôte) sont calculées automatiquement pour chaque année.
+- Ils sont posés en code « JF » (Jour férié), uniquement du lundi au
+  vendredi, et uniquement sur les jours encore VIDES : un jour déjà
+  saisi n'est jamais écrasé.
+- Si un agent travaille un jour férié (ex. le 25 décembre), il suffit de
+  modifier ce jour normalement : les heures saisies remplacent le JF.
+- Un nouvel agent créé dans l'application reçoit aussi ses jours fériés.
 
-- V15 — CALENDRIER ANNUEL IMPRIMABLE : bouton « Imprimer le calendrier annuel » dans l'onglet Calendrier annuel. L'impression sort uniquement le calendrier de l'agent affiché et de l'année choisie, en A4 paysage, 12 mois sur une page, avec les couleurs des codes et la légende, et un titre (année, nom de l'agent). Dans la fenêtre d'impression, choisissez votre imprimante ou « Enregistrer au format PDF ». Astuce : si les couleurs n'apparaissent pas, cochez « Graphiques d'arrière-plan » dans les options d'impression du navigateur.
+Cette version contient aussi toutes les nouveautés précédentes :
+année scolaire septembre→août (v16), alignement des horaires (v17),
+horaires habituels pré-remplis dans la saisie (v18), jours fériés
+automatiques (v19).
 
-- V14 — SAISIE MULTIPLE : dans « Saisie quotidienne », un nouveau bloc « Saisie multiple » permet d'appliquer la journée remplie (type, horaires, pause, note) à plusieurs jours d'un coup : choisissez la période (Du / Au) et les jours de semaine concernés (Lun à Ven cochés par défaut), puis « Appliquer à ces jours ». Le nombre de jours est confirmé avant l'application, et les journées déjà saisies sur ces dates sont signalées car elles seront remplacées. Idéal pour une semaine complète de congés, de formation ou des horaires identiques.
-
-RAPPELS DE LA V13
-- Le champ « Quotité de travail » accepte les décimales à virgule : vous pouvez saisir 74,29 (l'ancien réglage refusait tout ce qui n'était pas un nombre entier).
-- Sous la quotité, un encadré calcule automatiquement le temps de travail correspondant : heures par semaine et objectif annuel affiché par l'application. Exemple : 74,29 % = 26 h par semaine, objectif affiché ≈ 1 193 h 50 par an.
-- IMPORTANT : le champ « Objectif annuel » contient la valeur de référence TEMPS PLEIN (par exemple 1 607). L'application applique la quotité toute seule pour afficher l'objectif réel de l'agent (ex. 74,29 % → 1 193 h 50 affichées). Ne mettez pas la valeur déjà réduite dans le champ Objectif, sinon la quotité serait comptée deux fois (cela donnait 886 h 54).
-- Même correction dans le formulaire « Changement en cours d'année » : quotité à virgule acceptée et calcul affiché.
-- Vos données (agents, saisies, réglages) sont conservées : ne pas effacer les données du site.
-
-Contenu complet du site : index.html, app.js, sw.js, style.css, manifest.webmanifest et icon.svg.
-
-INSTALLATION SUR GITHUB PAGES
-1. Décompresser cette archive.
-2. Les fichiers sont directement dans l'archive, sans dossier.
-3. Dans le dépôt GitHub, remplacer les fichiers à la racine par les fichiers de ce dossier (ne pas envoyer le dossier lui-même dans un sous-dossier).
-4. Attendre la publication GitHub Pages.
-5. Recharger le site. Si l'ancienne version reste affichée, fermer l'application installée et ouvrir l'adresse dans Chrome, puis recharger.
-
-TEST DES HORAIRES CONTINUS
-Pour une journée sans coupure, saisir uniquement Début matin et Fin après-midi (par exemple 06:30 et 15:45), laisser Fin matin et Début après-midi vides, puis vérifier la durée affichée avant d'enregistrer.
-
-Les données sont enregistrées localement dans le navigateur. Ne pas effacer les données du site si vous souhaitez les conserver.
-Prototype à valider avec les règles de la collectivité.
-
-V6 - Ajout des catégories FORM, JM, FRAC et JNT. Ajout des compteurs annuels personnalisables (droits, jours pris et solde) pour CA, RTT, formation, journée du maire, fractionnement et JNT. Les consommations sont calculées à partir des journées codées dans le calendrier.
-
-Version 7 : le choix du type de journée se fait maintenant avec une grille de boutons colorés et cliquables. Les codes JM, FRAC, FORM et JNT sont disponibles.
-
-Version 8 (export PDF mensuel) : dans l'onglet Bilan, choisir le mois puis toucher « Exporter le mois en PDF ». Le document généré contient le détail des heures par catégorie (jours et heures pour chaque code, y compris les codes personnalisés) et le détail jour par jour (date, catégorie, horaires, pause, durée, note). Dans la fenêtre d'impression, choisir « Enregistrer au format PDF ».
-
-Ajout de la catégorie ABS « Absence justifiée » (demandée par Jéjé le 18 décembre 2026) : elle apparaît dans le choix du type de journée, la légende, le bilan mensuel par catégorie et l'export PDF.
-
-Version 9 : carte « Écart à l'objectif » (heures réalisées moins objectif annuel), rouge si l'objectif n'est pas atteint, verte s'il est atteint ou dépassé, sans smiley. Bouton « Exporter l'année en PDF » dans le Bilan : bilan annuel détaillé avec totaux par catégorie, récapitulatif par mois, puis détail de chaque mois par catégorie et jour par jour.
-
-Ajout dans le Bilan : tableau « Nombre de jours par catégorie » pour l'année, avec jours et heures de chaque catégorie (y compris ABS Absence justifiée).
-
-Version 10 : bulle info au clic sur une date du calendrier annuel (catégorie, horaires, pause, durée, note), avec boutons Modifier et Fermer.
-
-Pied de page : « Application réalisée par Jérôme Lochon » en gras.
-
-Version 11 : sauvegarde par fichier dans Paramètres > Sauvegarde de mes données. « Sauvegarder mes données » télécharge un fichier .json avec toutes les heures, catégories et réglages ; « Restaurer une sauvegarde » recharge ce fichier sur n'importe quel appareil (remplace les données présentes, après confirmation).
-
-Version 12 : profils d'agents. En haut de l'écran, à côté de l'année, un menu « Agent » permet de choisir l'agent affiché ; le calendrier, la saisie, le bilan et les exports (PDF mensuel, PDF annuel, CSV) concernent l'agent choisi, dont le nom apparaît dans les titres. Dans Paramètres > Agents du SIVOS : ajouter un agent (nom), ouvrir, renommer ou supprimer un agent (confirmation demandée ; le dernier agent ne peut pas être supprimé ; ses données partent avec lui, sauvegarder avant). Chaque agent a ses propres saisies, objectif annuel, compteurs de congés et codes (les codes de l'agent affiché sont copiés à la création du nouvel agent, puis chaque agent les modifie indépendamment).
-
-Migration sans perte : les données déjà présentes deviennent automatiquement le premier agent (« Jérôme Lochon » si aucun nom n'avait été saisi, renommable). La sauvegarde par fichier contient maintenant TOUS les agents ; la restauration accepte aussi les anciennes sauvegardes version 11 (un seul agent).
-
-AVANT DE METTRE À JOUR SUR GITHUB : faire une sauvegarde par fichier (Paramètres > Sauvegarde de mes données > Sauvegarder mes données) et la conserver en lieu sûr. Ne pas partager ce fichier : il contient les données de tous les agents.
+INSTALLATION
+------------
+Comme d'habitude : dézipper, envoyer les 6 fichiers du site à la racine
+du dépôt GitHub (index.html, app.js, style.css, sw.js,
+manifest.webmanifest, icon.svg), attendre 1 à 2 minutes, puis Ctrl+F5.
+Les données déjà saisies sont conservées.

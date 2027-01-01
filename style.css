@@ -44,3 +44,6 @@
   .weekday{font-size:7.5px!important}
   .legend .code-chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* Alignement des horaires habituels : Début 2 / Fin 2 sous Début / Fin */
+.weekday-row label:nth-of-type(3){grid-column:2}
